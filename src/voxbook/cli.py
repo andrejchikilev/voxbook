@@ -1,3 +1,4 @@
+from importlib.metadata import version
 from pathlib import Path
 from typing import Literal
 
@@ -35,8 +36,22 @@ FilterStatus = Literal["not-started", "in-progress", "finished"]
 SortKey = Literal["title", "progress", "recent"]
 
 
+def _show_version(value: bool) -> None:
+    if value:
+        typer.echo(f"voxbook {version('voxbook')}")
+        raise typer.Exit()
+
+
 @app.callback()
-def main() -> None:
+def main(
+    _version: bool = typer.Option(
+        False,
+        "--version",
+        callback=_show_version,
+        is_eager=True,
+        help="Show the installed version and exit.",
+    ),
+) -> None:
     init_db()
 
 

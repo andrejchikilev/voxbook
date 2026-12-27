@@ -1,3 +1,4 @@
+from importlib.metadata import version
 from unittest.mock import Mock, patch
 
 import pytest
@@ -7,6 +8,15 @@ from voxbook.cli import app
 from voxbook.library.models import Book
 
 runner = CliRunner()
+
+
+def test_version_prints_installed_version_without_initializing_database() -> None:
+    with patch("voxbook.cli.init_db") as init_db:
+        result = runner.invoke(app, ["--version"])
+
+    assert result.exit_code == 0
+    assert result.stdout.strip() == f"voxbook {version('voxbook')}"
+    init_db.assert_not_called()
 
 
 def test_root_help_lists_descriptions_for_all_commands() -> None:
